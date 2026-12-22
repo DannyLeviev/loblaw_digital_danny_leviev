@@ -22,7 +22,7 @@ public class AuthorHistory {
             .connectTimeout(Duration.ofSeconds(3)).build();
 
     private  static final ObjectMapper MAPPER = new ObjectMapper()
-            .configure(DeserializationFeature.FAIL_ON_IGNORED_PROPERTIES, false);
+            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
     record Page<T>(@JsonProperty("total_pages") int totalPages, List<T> data){}
     record Article(String title, @JsonProperty("story_title") String storyTitle){}
@@ -33,9 +33,9 @@ public class AuthorHistory {
         List<String> history = new ArrayList<>();
         String nameUrl = URLEncoder.encode(author, StandardCharsets.UTF_8);
 
-        Page<User> users = get("article_users?username=" + nameUrl, new TypeReference<>(){});
+        Page<User> users = get("/article_users?username=" + nameUrl, new TypeReference<>(){});
         for(User user : users.data()){
-            if(user.about() != null && user.about().isBlank()){
+            if(user.about() != null && !user.about().isBlank()){
                 history.add(user.about());
             }
         }
@@ -46,7 +46,7 @@ public class AuthorHistory {
         do{
             Page<Article> articles = get("/articles?author=" + nameUrl + "&page=" + page, new TypeReference<>() {});
             for(Article article : articles.data()){
-                if(article.title() != null && article.title().isBlank()){
+                if(article.title() != null && !article.title().isBlank()){
                     history.add(article.title());
                 } else if(article.storyTitle() != null && article.storyTitle().isBlank()){
                     history.add(article.storyTitle());
